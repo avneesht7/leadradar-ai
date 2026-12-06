@@ -2,7 +2,31 @@
 
 **Recommendation: Ready with known limitations.** The fictional portfolio demo passed the production build, isolated browser smoke tests, and 23 automated regression cases. No critical or high-severity defects or credential exposures were found in the reviewed material. The recommendation applies to V1 as a browser-local demonstration.
 
-## Scope and environment
+## Production verification
+
+The project owner confirmed the initial V1 production release and **26/26 manual production smoke tests passed**. All five application pages were operational, with no reported production test failures. This owner-confirmed result is separate from the M8 test suite below.
+
+| Release detail | Confirmed information |
+| --- | --- |
+| Production application | [LeadRadar AI live demo](https://leadradar-ai-three.vercel.app/) |
+| Source repository | [LeadRadar AI on GitHub](https://github.com/avneesht7/leadradar-ai) |
+| Deployment platform and method | Vercel through GitHub integration |
+| Production branch | `main` |
+| Initial production release commit | [`4cb58d2`](https://github.com/avneesht7/leadradar-ai/commit/4cb58d2) |
+
+| Production smoke test area | Passed |
+| --- | ---: |
+| Overview dashboard | 4/4 |
+| Company Database | 6/6 |
+| Workflow Execution | 5/5 |
+| Activity Logs and notifications | 4/4 |
+| About Project | 3/3 |
+| Data persistence and responsiveness | 4/4 |
+| **Total** | **26/26** |
+
+The smoke tests cover the initial deployment. Automatic redeployment has not been tested. See the [deployment guide](DEPLOYMENT-GUIDE.md) for future release steps.
+
+## M8 scope and environment
 
 The audit covered all five App Router routes, analytics, company search and prospect editing, workflow simulation, Activity Logs, notifications, both reset actions, local persistence, metadata, public-facing documentation, and repository configuration. The review included the working tree, candidate public files, package and lockfile metadata, and the available Git history and commit identity categories.
 
@@ -40,7 +64,7 @@ Manual browser interactions and grouped assertions are reported separately from 
 | Workflow | All nine mode/scenario combinations passed at the store level. Successful runs committed 3 new qualified leads, removed 3 duplicates, and recorded 10 articles, 8 candidates, and 6 prospective leads. Zero-lead runs saved no leads, and simulated failures stopped at the fetch stage. Tests cover stage timestamps and counts, deduplication, unique repeated-run IDs, timer cleanup, and prevention of duplicate commits. In the browser, a Manual success continued through route navigation, two tabs produced one completed run with Web Locks, a refresh produced an Interrupted record, Webhook failure surfaced an illustrative HTTP 429, and Scheduled zero-lead execution completed on demand. |
 | Activity Logs and notifications | Verified the fresh empty state, populated history, inclusive IST date boundaries, combined mode/status/date filters, duration sorting both ways, and page sizes 10/25/50. Historical details showed saved stages and unavailable values for a legacy snapshot. A failed or missing historical record did not start a new run. Tested unread counts, individual and bulk read actions, unread-only filtering, read-state reload, notification links, and the missing-execution state. Downloaded filtered execution CSV contained all 13 matches across pages. All-execution CSV correctly contained two browser runs with UTC timestamps and the failure reason. |
 | Storage and resets | Automated cases covered missing, malformed, unsupported, V1, and V2 records, denied access, quota failures, interrupted-run recovery, and preservation of valid data beside malformed records. Browser confirmation dialogs were exercised. Reset Manual Edits preserved 18 discoveries, 13 historical executions, notifications, and read state in the fixture. Reset Entire Demo restored all baseline KPIs, zero unread, empty history, and preserved an unrelated localStorage key. |
-| About Project | Verified internal route links and keyboard activation of a section link. The original external automation stays distinct from V1 simulation. Scheduled reliability, future integration, and GitHub/Vercel publication are described as pending or planned. The page contains no unsupported performance or business outcome claims. |
+| About Project | Verified internal route links and keyboard activation of a section link. The original external automation stays distinct from V1 simulation. At the time of M8, the About page described scheduled reliability, future integration, and GitHub/Vercel publication as pending or planned. The page contains no unsupported performance or business outcome claims. |
 
 ## Findings and fixes
 
@@ -59,7 +83,7 @@ No changes were made to the Version 2 schema, seed data, KPI definitions, or pro
 
 ## Security and privacy
 
-- A redacted pattern scan and source review found no API keys, tokens, passwords, private webhook or spreadsheet identifiers, private service configuration, confidential client data, or personal filesystem paths in public-facing documents. The email matches in application source are example addresses. The one available commit has local placeholder email metadata. No environment or credential files were present in the reviewed project inventory. The findings provide no basis for credential rotation.
+- A redacted pattern scan and source review found no API keys, tokens, passwords, private webhook or spreadsheet identifiers, private service configuration, confidential client data, or personal filesystem paths in public-facing documents. The email matches in application source are example addresses. The one commit available during M8 had local placeholder email metadata. No environment or credential files were present in the reviewed project inventory. The findings provide no basis for credential rotation.
 - The runtime source has no external service clients, dashboard API route, or outbound workflow request path. The simulation uses fictional fixtures. Telegram previews and outreach flags stay local. The audit did not capture a dedicated browser network trace.
 - User-entered content is rendered as React text, with no dangerous HTML insertion. Prospect URL validation requires HTTPS and approved host/path shapes. The app stores URLs as values in editable fields. CSV uses consistent quoting, escapes embedded quotes and record separators, and prefixes potentially executable text, including markers preceded by whitespace or selected invisible characters. Regression tests cover both CSV generators and formula protection. Spreadsheet client import settings can still vary.
 - Browser storage is isolated to the current origin and profile, and may be blocked, exhausted, or cleared. The app is intended for fictional data and offers neither a production data store nor access controls.
@@ -86,8 +110,8 @@ Sizes sum unique JavaScript files referenced by each production HTML document on
 - Web Locks coordinate concurrent execution on supported browsers. Without them, simultaneous starts and opening a new tab during an active run can race with localStorage-based recovery. Concurrent manual writes are not a collaborative editing mechanism. Use one tab if the browser lacks Web Locks.
 - Use a current browser with HTML dialog and Popover API support. Native keyboard and visual behaviour outside the tested browser still needs cross-browser coverage.
 - External n8n scheduled execution reliability remains a separate validation task. V1 requires no secret values, server-side persistent data, or external service configuration.
-- Git is initialized with one initial scaffold commit and no configured remote. The working tree includes the accumulated application changes. Review the intended public files and public commit identity before staging. GitHub publishing and Vercel deployment remain pending.
-- For a future Vercel setup, select Node.js 24, use the Next.js preset and the repository root, install from the committed npm lockfile, and run the checked-in build script. Perform a hosted smoke test after publication. The new HTTPS origin will have independent demo storage.
+- At M8, the repository had one scaffold commit and no configured remote. The production verification above records the later GitHub publication and Vercel deployment. Review public files and commit identity before staging future changes.
+- For future releases, use Node.js 24, the Next.js preset and repository root, the committed npm lockfile, and the checked-in build script. Smoke-test the deployed commit. Each HTTPS origin has independent demo storage.
 
 ## Reproduce locally
 

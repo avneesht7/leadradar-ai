@@ -2,13 +2,31 @@
 
 **Discover. Verify. Qualify.**
 
-LeadRadar AI is a B2B lead intelligence and prospect management portfolio demo. It brings funding-driven discovery, initial qualification, manual research, outreach tracking, and workflow monitoring into one dashboard. The original n8n automation was built for prospect research for Wikipedia-related services. V1 demonstrates the workflow using fictional records and local simulations.
+**V1 — Public Portfolio Demo** · [Live Demo](https://leadradar-ai-three.vercel.app/) · [GitHub repository](https://github.com/avneesht7/leadradar-ai)
 
-## About Project
+LeadRadar AI is a B2B lead intelligence and prospect management dashboard that brings funding-driven discovery, qualification, research, outreach tracking, and workflow monitoring into one place.
 
-The [About Project page](http://localhost:3000/about) explains the business problem, intended users, discovery-to-outreach journey, implemented capabilities, product decisions, and roadmap. Separate architecture diagrams show the original external n8n workflow and the browser-local V1 app. Internal links let you explore the dashboard and open Workflow Execution without starting a run.
+## Problem and intended users
 
-V1 is implemented locally. GitHub publishing and Vercel hosting are planned. V2 is planned as an authenticated internal tool with centralized storage and Google Sheets synchronization. V3 is planned to connect authenticated n8n execution, live status, scheduled monitoring, and assisted contact enrichment.
+Funding announcements, qualification checks, prospect notes, and execution reports can end up in separate tools. LeadRadar AI gives business development and B2B sales teams a place to prioritize and follow up with prospects, helps researchers maintain company and contact details, and gives automation operators a record of what each run did.
+
+The original n8n lead discovery workflow was built separately for prospect research for Wikipedia-related services. Its manual execution was validated, including Telegram delivery. Its scheduled execution reliability is still being evaluated. The V1 dashboard uses **fictional company data, simulated workflow execution, simulated Telegram notifications, and browser localStorage**. It does not connect to real Google Sheets, Groq, Wikipedia APIs, n8n webhooks, or Telegram services.
+
+## Product features
+
+| Page | What you can do |
+| --- | --- |
+| [Overview](https://leadradar-ai-three.vercel.app/) | Review company and funding KPIs, discovery trends, verification results, industry and round breakdowns, and recent discoveries. |
+| [Company Database](https://leadradar-ai-three.vercel.app/companies) | Search, filter, sort, and export company records. Maintain fictional contacts, research, priorities, and outreach notes. |
+| [Workflow Execution](https://leadradar-ai-three.vercel.app/workflow) | Run Manual, Webhook, or Scheduled simulations with successful discovery, zero-lead, and failure scenarios. |
+| [Activity Logs](https://leadradar-ai-three.vercel.app/activity) | Review saved run snapshots, export execution history, and open runs from the header's simulated notifications. |
+| [About Project](https://leadradar-ai-three.vercel.app/about) | Explore the product case study and separate architecture diagrams for the original n8n workflow and the V1 dashboard. |
+
+## Technology and architecture
+
+- **Interface:** Next.js App Router, React, TypeScript, and Tailwind CSS. Recharts powers the Overview charts, and Lucide React supplies the icons.
+- **Execution and state:** A browser-local simulation engine applies shared qualification and deduplication rules. The root React Context exposes company data, executions, and notifications across routes.
+- **Persistence:** Versioned browser localStorage holds discovered records, manual enrichment, execution history, simulated notifications, and preferences on the current origin. Hosting serves the application. Demo data stays in the browser.
 
 ## Fictional demo data
 
@@ -25,8 +43,6 @@ This simplified rule is only for qualifying fictional outreach leads. Wikipedia 
 The seed assigns lead scores within three bands. Qualified leads score 80–100, leads under review score 55–75, and leads marked Not Qualified score 30–50. A seeded 0–20 point offset within each band makes scores repeatable. Simulated verification determines lead status, and scores add variation within that status.
 
 Discovery activity includes four days with no records and daily peaks of up to eight. Industry, funding round, discovery date, and verification status are mixed deterministically so the Overview and Company Database start from the same 100 records.
-
-V1 simulates manual, webhook, and scheduled execution locally. The original n8n workflow has been validated through manual execution, including Telegram delivery. Scheduled execution is still being validated, and authenticated dashboard webhooks are planned for V3.
 
 ## Prospect management
 
@@ -61,7 +77,7 @@ Activity Logs shows terminal runs from the shared browser history. Search by exe
 
 The header bell shows unread simulated notifications. Opening it leaves read state unchanged. Use **Mark as read**, **Mark all as read**, or **Unread only**. Selecting a notification marks it read and opens its execution in Activity Logs. If the execution is missing, the page explains that the record is unavailable. The bell does not emit external alerts.
 
-## Browser storage and future integrations
+## Browser persistence and reset controls
 
 React Context combines the deterministic seed, newly discovered companies, and manual overrides keyed by company ID. The app reads the original `leadradar-ai:manual-edits` localStorage key after hydration. Version 1 manual overrides continue to load. The next write uses version 2, which also contains discovered companies, execution history, simulated notifications, and run preferences. A description override is stored only when it differs from the discovered description. A successful batch and its final report are written together. Browser refresh never resumes a timer. An unfinished run is marked interrupted when the previous browser context releases ownership, and a committed batch is never replayed.
 
@@ -71,13 +87,14 @@ Notification read state uses the existing optional `readAt` timestamp on Version
 
 LocalStorage is scoped to the current browser profile and origin. It is not suitable for confidential production data. Enter fictional contacts only. Saved changes survive reloads while site data is retained. Missing or invalid storage falls back to valid local defaults, and writes can continue in memory if storage is blocked or full. Web Locks, when available, prevent simultaneous runs across tabs. Without Web Locks, use one tab. Simultaneous starts and opening a new tab during a run can race with interruption recovery. Local persistence is not a server database or a collaborative editing system.
 
-Future n8n or Google Sheets integrations should use a stable record ID, write discovered fields independently of manual prospect data, and define how concurrent updates and source permissions are handled. Google News, Groq, Wikipedia, Sheets, and Telegram are stage labels for fictional local fixtures. Telegram previews remain in the browser, and no messages or service requests are sent.
+## Local development
 
-## Getting Started
-
-Use Node.js 24 and npm. Install from the lockfile with `npm ci`, then start or reuse the local development server.
+Use Node.js 24, npm, and Git. Clone the repository, install from the lockfile, and start the development server.
 
 ```bash
+git clone https://github.com/avneesht7/leadradar-ai.git
+cd leadradar-ai
+npm ci
 npm run dev
 ```
 
@@ -95,4 +112,30 @@ npm run build
 npm run start
 ```
 
-`npm test` runs the Node regression suite using the existing TypeScript compiler and isolated in-memory fixtures. Use a separate browser profile or origin when testing either reset action. See the [V1 QA release report](docs/QA-RELEASE-REPORT.md) for the results, known limitations, and publishing prerequisites.
+`npm test` runs the Node regression suite with the existing TypeScript compiler and isolated in-memory fixtures. M8 recorded **23/23 automated regression tests passed**. The project owner confirmed **26/26 manual production smoke tests passed**, with all five pages operational and no reported production test failures. See the [V1 QA release report](docs/QA-RELEASE-REPORT.md) for the breakdown and test conditions.
+
+## Production deployment
+
+| Item | Confirmed information |
+| --- | --- |
+| Release | V1 — Public Portfolio Demo |
+| Application | [Live Demo](https://leadradar-ai-three.vercel.app/) |
+| Source | [GitHub repository](https://github.com/avneesht7/leadradar-ai) |
+| Hosting and deployment method | Vercel with GitHub integration |
+| Production branch | `main` |
+| Initial production release | [`4cb58d2`](https://github.com/avneesht7/leadradar-ai/commit/4cb58d2) |
+
+The [deployment guide](docs/DEPLOYMENT-GUIDE.md) covers setup, release verification, and the expected workflow for future Git-based deployments. Automatic redeployment has not been tested.
+
+## Known limitations
+
+- Use fictional prospect data only. The demo has no authentication or shared database. Browser settings, origin changes, or clearing site data can affect saved state. Use a separate profile or origin when testing resets.
+- Webhook and Scheduled modes are simulations. The endpoint is illustrative, scheduled simulations start on request, and all Telegram notifications stay in the dashboard.
+- Use a current browser with dialog and Popover API support. Cross-tab coordination depends on Web Locks. Browser QA covered one engine. See the [QA report](docs/QA-RELEASE-REPORT.md#remaining-limitations-and-deployment-prerequisites) for the scope of accessibility and performance checks.
+
+## Future roadmap
+
+- **V2, planned:** An authenticated internal tool with centralized storage and Google Sheets synchronization.
+- **V3, planned:** Authenticated n8n execution, live status, scheduled workflow monitoring, and assisted contact enrichment.
+
+Future integrations should keep stable company IDs, preserve manually researched information when discovered fields change, and define permissions and concurrent-update behavior.

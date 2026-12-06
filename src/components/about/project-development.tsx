@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 const milestones = [
@@ -6,6 +6,7 @@ const milestones = [
   ["Establish a demo baseline", "Build the dashboard and fictional dataset, then add analytics and a searchable company database."],
   ["Review real workflow output", "The original n8n results highlighted gaps in sales follow-up and prospect management. Add manual contacts, priority, outreach, and research fields."],
   ["Simulate discovery and track outcomes", "Add dynamic company discovery across three simulation modes, then expose saved execution history and notifications."],
+  ["Publish the V1 portfolio demo", "Published the source on GitHub and deployed the public demo to Vercel through GitHub integration."],
 ];
 
 const decisions = [
@@ -20,8 +21,8 @@ const decisions = [
 const versions = [
   {
     title: "V1 · Public Portfolio Demo",
-    status: "Implemented locally",
-    items: ["Fictional company data and simulated runs", "Analytics and manual prospect management", "Execution history, notifications, and browser-local persistence", "GitHub publishing and Vercel hosting planned"],
+    status: "Live in production",
+    items: ["Fictional company data and simulated runs", "Analytics and manual prospect management", "Execution history, notifications, and browser-local persistence"],
   },
   {
     title: "V2 · Authenticated Internal Tool",
@@ -33,6 +34,11 @@ const versions = [
     status: "Planned",
     items: ["Authenticated n8n webhook execution and live status", "Reliable scheduled run monitoring and improved operational monitoring", "Automated contact enrichment and possible email discovery integrations"],
   },
+];
+
+const projectLinks = [
+  { label: "View GitHub Repository", href: "https://github.com/avneesht7/leadradar-ai" },
+  { label: "View Live Demo", href: "https://leadradar-ai-three.vercel.app/" },
 ];
 
 export function ProjectDevelopment() {
@@ -78,6 +84,35 @@ export function ProjectDevelopment() {
             </Card>
           ))}
         </div>
+      </section>
+      <section aria-labelledby="project-links-heading">
+        <Card className="p-5 sm:p-6">
+          <h2 id="project-links-heading" className="text-xl font-semibold tracking-tight">Project links and release verification</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            The initial Vercel production release was built from <code>main</code> at commit <code>4cb58d2</code>.
+          </p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            All 23 automated regression tests passed during M8. The project owner confirmed that all 26 manual production smoke tests passed.
+            Verification of automatic redeployment is pending.
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {projectLinks.map(({ label, href }) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-describedby="project-links-note"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:bg-indigo-50 hover:text-indigo-800"
+                >
+                  {label}
+                  <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p id="project-links-note" className="mt-2 text-xs text-slate-600">Links open in a new tab.</p>
+        </Card>
       </section>
       <section id="limitations" aria-labelledby="limitations-heading" className="scroll-mt-24 rounded-xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6">
         <h2 id="limitations-heading" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
